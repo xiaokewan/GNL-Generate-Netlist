@@ -81,18 +81,21 @@ class Hypergraph:
                                 capture_output=True)
 
     def split(self, hmetis_path):
-        # make input file for hmetis
-        self.print_hmetis_hypergraph()
-        # run hmetis
-        self.run_hmetis(hmetis_path)
-        # process output file (name inputfile + '.part.2') --> format read hmetis docs
-        path_splitfile = self.get_path_graphfile() + '.part.2'
-        file1 = open(path_splitfile, 'r')
-        lines = file1.readlines()
-        file1.close()
+        if self.n_vertices == 2:
+            mask = np.array([0, 1])
+        else:
+            # make input file for hmetis
+            self.print_hmetis_hypergraph()
+            # run hmetis
+            self.run_hmetis(hmetis_path)
+            # process output file (name inputfile + '.part.2') --> format read hmetis docs
+            path_splitfile = self.get_path_graphfile() + '.part.2'
+            file1 = open(path_splitfile, 'r')
+            lines = file1.readlines()
+            file1.close()
 
-        # split hypergraph nodes
-        mask = np.array(list(map(int, lines)))  # partition1: 0, partition2: 1
+            # split hypergraph nodes
+            mask = np.array(list(map(int, lines)))  # partition1: 0, partition2: 1
         hypergraph0 = self.hypergraph[mask == 0]
         hypergraph1 = self.hypergraph[mask == 1]
 
@@ -208,7 +211,7 @@ def bipartition(hg, rent_data, hmetis_path, partition_level=0):
         rent_data[partition_level].append([blocks, pins, pin_count_dict])
     else:
         rent_data.append([[blocks, pins, pin_count_dict]])
-    if blocks > 2:
+    if blocks >= 2:
         hg0, hg1 = hg.split(hmetis_path)
         del hg
         bipartition(hg0, rent_data, hmetis_path, partition_level + 1)
